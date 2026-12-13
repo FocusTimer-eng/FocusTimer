@@ -1,0 +1,2727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta id="themeColorMeta" name="theme-color" content="#F6F5F1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Focus Timer" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Focus Timer</title>
+  <style>
+    :root {
+      --bg: #F6F5F1;
+      --surface: #FFFFFF;
+      --surface-2: #EFECE4;
+      --ink: #1A1A1A;
+      --muted: #666666;
+      --border: #E5E2DA;
+      --accent: #1A1A1A;
+      --accent-ink: #FFFFFF;
+      --tag-bg: #EEF2FF;
+      --warn-bg: #FEF3C7;
+      --ok-bg: #E8FDF0;
+    }
+
+    body.dark {
+      --bg: #0E0D14;
+      --surface: #181624;
+      --surface-2: #232033;
+      --ink: #F4F2FF;
+      --muted: #A7A2C2;
+      --border: #2E2A42;
+      --accent: #6366F1;
+      --accent-ink: #FFFFFF;
+      --tag-bg: #262342;
+      --warn-bg: #3A2E12;
+      --ok-bg: #122E1E;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body,
+      .bar,
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+
+    header {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 18px 16px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-size: 24px;
+      margin: 0;
+    }
+
+    header p {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+
+    .hdr-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    nav {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    nav button {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 11px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    nav button.on {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 10px 16px 36px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    h3 {
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .mut {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .room {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .room b {
+      font-size: 16px;
+      display: block;
+      margin: 8px 0 4px;
+    }
+
+    .room span {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      display: block;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--tag-bg);
+      color: var(--ink);
+      padding: 4px 8px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+
+    .room-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      background: var(--ok-bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .modes {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .modes button {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 11px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .modes button.on {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .timer {
+      text-align: center;
+      padding: 14px 0 4px;
+    }
+
+    .time {
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .meta span {
+      border: 1px dashed var(--border);
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+    }
+
+    .btnrow {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      flex: 1;
+      border: 1px solid var(--accent);
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--muted);
+      display: block;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 6px 0 10px;
+      font-size: 15px;
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+
+    .chips {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .chips button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .optRow {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 6px 0 12px;
+    }
+
+    .optBtn {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 12px 6px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .optBtn.on {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .optBtn small {
+      font-weight: 400;
+      font-size: 11px;
+      display: block;
+      opacity: 0.85;
+    }
+
+    .customPanel {
+      display: none;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      text-align: left;
+      background: var(--surface-2);
+    }
+
+    .customPanel.show {
+      display: block;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row > div {
+      flex: 1;
+    }
+
+    .progress {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .statgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      background: var(--surface-2);
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    .stat b {
+      font-size: 20px;
+      display: block;
+    }
+
+    .stat span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .goal-row {
+      margin-top: 10px;
+    }
+
+    .goal-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .badges-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .chart-7d {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 110px;
+      padding: 10px 8px 6px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+
+    .chart-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 4px;
+    }
+
+    .chart-bar-wrap {
+      width: 100%;
+      height: 62px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .chart-bar {
+      width: 72%;
+      min-height: 4px;
+      background: var(--accent);
+      border-radius: 6px 6px 2px 2px;
+    }
+
+    .chart-val {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .chart-lbl {
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .item {
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .back {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      z-index: 60;
+      max-width: 92%;
+      text-align: center;
+    }
+
+    #alarmBox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #C81E1E;
+      color: #FFFFFF;
+      z-index: 99;
+      text-align: center;
+      padding: 40px 20px;
+      overflow-y: auto;
+    }
+
+    #alarmBox input {
+      max-width: 360px;
+      margin: 14px auto;
+      display: block;
+      text-align: center;
+      background: #FFFFFF;
+      color: #111111;
+    }
+
+    #alarmBox button {
+      max-width: 360px;
+      width: 100%;
+      padding: 15px;
+      margin: 6px auto;
+      display: block;
+      border-radius: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      border: 1px solid #FFFFFF;
+    }
+
+    #modalBackdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header with install prompt and Light/Dark theme switch -->
+  <header>
+    <div>
+      <h1>Focus Timer</h1>
+      <p>Pick a room. Start the timer. Stay focused.</p>
+    </div>
+    <div class="hdr-actions">
+      <button id="installBtn" class="icon-btn hidden" type="button" aria-label="Install app" onclick="promptInstallApp()">📲 Install App</button>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle color theme" onclick="toggleTheme()">🌙 Dark</button>
+    </div>
+  </header>
+
+  <!-- Primary tab navigation -->
+  <nav aria-label="Primary navigation">
+    <button id="nav-rooms" class="on" type="button" aria-pressed="true" onclick="showTab('rooms')">Rooms</button>
+    <button id="nav-stats" type="button" aria-pressed="false" onclick="showTab('stats')">Stats</button>
+    <button id="nav-history" type="button" aria-pressed="false" onclick="showTab('history')">History</button>
+    <button id="nav-settings" type="button" aria-pressed="false" onclick="showTab('settings')">Settings</button>
+  </nav>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ROOMS -->
+  <div class="wrap" id="tab-rooms">
+    <div class="card">
+      <h2>Choose your room</h2>
+      <p class="mut">Each room has its own separate timer and work flow. Pick the room for what you want to do now.</p>
+      <div class="grid">
+        <button class="room" type="button" onclick="openRoom('practical')">📝<b>Practical Room <span id="badge-practical" class="room-badge hidden">RUNNING</span></b><span>Write practical copy. Set total pages and track pages done.</span><span class="tag">PAGES + TIMER</span></button>
+        <button class="room" type="button" onclick="openRoom('subject')">📚<b>Subject Focus Room <span id="badge-subject" class="room-badge hidden">RUNNING</span></b><span>Study any subject. No pages. Only focus time.</span><span class="tag">FOCUS ONLY</span></button>
+        <button class="room" type="button" onclick="openRoom('revision')">🔁<b>Revision Room <span id="badge-revision" class="room-badge hidden">RUNNING</span></b><span>Revise what you already studied. Short and quick.</span><span class="tag">QUICK REVISION</span></button>
+        <button class="room" type="button" onclick="openRoom('custom')">⏱️<b>Custom Room <span id="badge-custom" class="room-badge hidden">RUNNING</span></b><span>Set your own time. 10 minutes or 2 hours — your choice.</span><span class="tag">YOUR TIME</span></button>
+      </div>
+      <p class="small" style="margin-top:14px">
+        <b>Not sure?</b><br>
+        Writing copy → Practical Room<br>
+        Only studying → Subject Focus Room<br>
+        Revising → Revision Room<br>
+        Own time → Custom Room
+      </p>
+      <div class="btnrow">
+        <button id="guideToggleBtn" class="btn secondary" type="button" aria-expanded="false" onclick="toggleQuickGuide()">📖 Quick Guide: How to Use</button>
+      </div>
+      <div id="quickGuideBox" class="customPanel">
+        <h3>How to Use &amp; Avoid Close All Issues</h3>
+        <p class="small">
+          <b>1. Independent Room Timers:</b> Practical, Subject Focus, Revision, and Custom rooms each keep their own separate timer state.<br>
+          <b>2. Home / Lock vs Close All:</b> Keep the page or Home Screen app open or use Home/Lock during an active session. Swiping/Close All kills background browser timers.<br>
+          <b>3. Reliable End Alert:</b> Use <b>Copy End Time</b> with your Phone Clock alarm, or download the <b>.ics</b> calendar event and save it.<br>
+          <b>4. Backup Your Data:</b> Everything is saved locally in your browser. Export a <b>JSON Backup</b> in Settings before clearing browser data.
+        </p>
+      </div>
+    </div>
+
+    <div id="installTipCard" class="card" style="background:var(--warn-bg)">
+      <h3>⚠️ Install &amp; Offline Tip</h3>
+      <p class="small" style="color:var(--ink)">
+        Open in Chrome or Safari and tap <b>Add to Home Screen</b> (or use <b>Install App</b> when shown) for quick offline access. While a session is running, use <b>Home</b> or <b>Screen Lock</b> instead of <b>Close All</b>, and set a Phone Clock or Calendar <b>.ics</b> backup for guaranteed external alerts.
+      </p>
+    </div>
+  </div>
+
+  <!-- TIMER -->
+  <div class="wrap hidden" id="tab-timer">
+    <button class="back" type="button" onclick="showTab('rooms')">← All Rooms</button>
+    <div class="card">
+      <div class="small" id="roomLabel" style="font-weight:800;letter-spacing:1px">PRACTICAL ROOM</div>
+      <div class="modes" style="margin-top:10px">
+        <button id="mFocus" class="on" type="button" aria-pressed="true" onclick="setMode('Focus')">Focus</button>
+        <button id="mShort" type="button" aria-pressed="false" onclick="setMode('Short Break')">Short Break</button>
+        <button id="mLong" type="button" aria-pressed="false" onclick="setMode('Long Break')">Long Break</button>
+        <button id="mCustom" type="button" aria-pressed="false" onclick="setMode('Custom')">Custom</button>
+      </div>
+
+      <div class="customPanel" id="customPanel">
+        <h3>Set your custom time</h3>
+        <p class="small">Saved automatically for Custom mode. Maximum 5 hours.</p>
+        <div class="row">
+          <div><label for="manH">HOURS</label><input id="manH" type="number" min="0" max="5" value="0"></div>
+          <div><label for="manM">MINUTES</label><input id="manM" type="number" min="0" max="59" value="25"></div>
+          <div><label for="manS">SECONDS</label><input id="manS" type="number" min="0" max="59" value="0"></div>
+        </div>
+        <div class="chips">
+          <button type="button" onclick="quickSet(0,10,0)">10 min</button>
+          <button type="button" onclick="quickSet(0,15,0)">15 min</button>
+          <button type="button" onclick="quickSet(0,20,0)">20 min</button>
+          <button type="button" onclick="quickSet(0,30,0)">30 min</button>
+          <button type="button" onclick="quickSet(0,45,0)">45 min</button>
+          <button type="button" onclick="quickSet(0,50,0)">50 min</button>
+          <button type="button" onclick="quickSet(1,0,0)">1 hr</button>
+          <button type="button" onclick="quickSet(1,30,0)">1 hr 30 min</button>
+          <button type="button" onclick="quickSet(2,0,0)">2 hr</button>
+        </div>
+        <button class="btn primary" type="button" style="margin-top:10px" onclick="setManual()">Set Custom Time</button>
+      </div>
+
+      <div class="timer">
+        <div class="status" id="status">PAUSED</div>
+        <div class="time" id="clock" role="timer" aria-live="polite">25:00</div>
+        <div class="status" id="modeLabel">FOCUS SESSION</div>
+      </div>
+
+      <div class="meta">
+        <span id="endsAt">Ends at --:--</span>
+        <button class="mini-btn" type="button" aria-label="Copy end time" onclick="copyEndTime()">Copy End Time</button>
+        <span id="realClock">--:--:--</span>
+        <span id="cycleInfo">Cycle 1 • Focus 1 of 4</span>
+      </div>
+
+      <div id="liveGoalStrip" class="customPanel show" style="margin-top:12px"></div>
+      <div id="timerGoalBadges" class="badges-row"></div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="startBtn" type="button" onclick="toggleStart()">Start</button>
+        <button class="btn secondary" type="button" onclick="resetTimer()">Reset</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn secondary" type="button" onclick="skipSession()">Skip Session</button>
+        <button class="btn secondary" type="button" onclick="finishEarly()">Finish Early</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn secondary" type="button" aria-label="Test alarm sound" onclick="testAlarm()">🔊 Test Alarm Sound</button>
+        <button class="btn secondary" type="button" aria-label="Stop test alarm sound" onclick="stopTestSound()">Stop Test Sound</button>
+      </div>
+
+      <div class="card" style="margin-top:12px;padding:14px">
+        <h3 style="font-size:14px">🔔 Timer in Notification</h3>
+        <p class="small">If you swipe / Close All, the website timer cannot keep running — browser rule. Turn ON below, and your end time is saved. Reopening restores where you left off.</p>
+        <button class="btn primary" id="notifyBtn" type="button" onclick="enableNotify()" style="margin-top:8px">Turn ON End Notification</button>
+        <p class="small" id="notifyStatus" style="margin-top:8px">Status: Notification is OFF</p>
+      </div>
+
+      <div class="card" style="margin-top:12px;padding:14px;background:var(--ok-bg)">
+        <h3 style="font-size:14px">📅 Phone Calendar Alarm Backup</h3>
+        <p class="small" style="color:var(--ink)">
+          After starting the timer, download and save the event to your Calendar, or use <b>Copy End Time</b> with your Phone Clock alarm for guaranteed alerts.
+        </p>
+        <button class="btn primary" type="button" onclick="setPhoneAlarm()" style="margin-top:8px">📅 Set Phone Alarm for This Session</button>
+        <p class="small" id="phoneAlarmStatus" style="margin-top:8px">Not set yet.</p>
+      </div>
+
+      <p class="small" id="msg" style="margin-top:12px">Press Start and keep working. Breaks do not add pages or focus time.</p>
+    </div>
+
+    <div class="card" id="pagesCard">
+      <h3>Today's Pages</h3>
+      <p class="small" id="practShow">No task yet — type below</p>
+      <label for="practName">WHAT ARE YOU WORKING ON TODAY?</label>
+      <input id="practName" placeholder="Example: Practical 3, Notes, Assignment" maxlength="80" onchange="updatePages()">
+      <div class="row">
+        <div><label for="totalPages">TOTAL PAGES</label><input id="totalPages" type="number" min="1" max="500" value="10" onchange="updatePages()"></div>
+        <div><label for="doneInput">PAGES DONE</label><input id="doneInput" type="number" value="0" readonly></div>
+      </div>
+      <div class="progress"><div class="bar" id="pBar"></div></div>
+      <p class="small" id="doneLabel" style="margin-top:6px">0 / 10 pages</p>
+      <div class="statgrid">
+        <div class="stat"><b id="leftPages">10</b><span>Pages left</span></div>
+        <div class="stat"><b id="sessCount">0</b><span>Focus sessions</span></div>
+      </div>
+      <h3 style="margin-top:14px">Today's sessions</h3>
+      <div id="sessList" style="margin-top:8px"></div>
+      <div class="btnrow">
+        <button class="btn secondary" type="button" onclick="undoLast()">Undo Last</button>
+        <button class="btn secondary" type="button" onclick="resetToday()">Reset Today</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="subjectCard">
+      <h3>Subject Focus</h3>
+      <p class="small" id="subjectShow">No subject yet — type below</p>
+      <label for="subjectName">WHICH SUBJECT ARE YOU STUDYING?</label>
+      <input id="subjectName" placeholder="Example: Maths, English, Science — any subject" maxlength="80" onchange="updateSubject()">
+      <div class="chips" style="margin-bottom:8px">
+        <button type="button" onclick="pickSubjectChip('Maths')">Maths</button>
+        <button type="button" onclick="pickSubjectChip('Science')">Science</button>
+        <button type="button" onclick="pickSubjectChip('Notes')">Notes</button>
+        <button type="button" onclick="pickSubjectChip('PYQs')">PYQs</button>
+        <button type="button" onclick="pickSubjectChip('Revision')">Revision</button>
+      </div>
+      <p class="small">No pages are counted here. Only focus time is counted.</p>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="wrap hidden" id="tab-stats">
+    <div class="card">
+      <h2>Stats</h2>
+      <p class="mut">All numbers come from your real saved sessions.</p>
+      <div id="statsGoalBadges" class="badges-row"></div>
+      <div class="statgrid">
+        <div class="stat"><b id="stTodayTime">0 min</b><span>Today's focus time</span></div>
+        <div class="stat"><b id="stTodayPages">0</b><span>Today's pages</span></div>
+        <div class="stat"><b id="stTodaySess">0</b><span>Today's sessions</span></div>
+        <div class="stat"><b id="stWeek">0 min</b><span>This week</span></div>
+      </div>
+
+      <div class="stat" style="margin-top:10px">
+        <b id="stStreak">0 days</b>
+        <span>Active study days (last 30 days)</span>
+      </div>
+
+      <h3 style="margin-top:14px">Last 7 days focus (min)</h3>
+      <div id="sevenDayChart" class="chart-7d"></div>
+
+      <div id="goalBars" style="margin-top:12px"></div>
+
+      <h3 style="margin-top:14px">By task</h3>
+      <div id="byTask" style="margin-top:8px"></div>
+      <p class="small" id="goalMsg" style="margin-top:10px"></p>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="wrap hidden" id="tab-history">
+    <div class="card">
+      <h2>History</h2>
+      <p class="mut">Previous days are kept here. Today resets at midnight. Old days stay here.</p>
+      <div id="historyList" style="margin-top:12px"></div>
+      <div class="btnrow">
+        <button class="btn secondary" type="button" onclick="exportCSV()">Export CSV</button>
+        <button class="btn secondary" type="button" onclick="copyCSV()">Copy CSV</button>
+        <button class="btn secondary" type="button" onclick="clearAllHistory()">Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="wrap hidden" id="tab-settings">
+    <div class="card">
+      <h2>Settings</h2>
+      <p class="mut">Everything that controls the app is here. The main screen stays clean.</p>
+    </div>
+
+    <div class="card">
+      <h3>Appearance</h3>
+      <p class="small">Switch between Light Mode and Dark Mode.</p>
+      <label for="themeSelect">THEME</label>
+      <select id="themeSelect" onchange="setTheme(this.value)">
+        <option value="light">Light Mode</option>
+        <option value="dark">Dark Mode</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <h3>Pomodoro Cycle</h3>
+      <p class="small">Focus → Short Break → Focus → Long Break.</p>
+      <div class="row">
+        <div><label for="presetFocus">FOCUS (MIN)</label><input id="presetFocus" type="number" min="1" max="180" value="25"></div>
+        <div><label for="presetShort">SHORT BREAK</label><input id="presetShort" type="number" min="1" max="60" value="5"></div>
+        <div><label for="presetLong">LONG BREAK</label><input id="presetLong" type="number" min="1" max="90" value="15"></div>
+      </div>
+      <div class="row">
+        <div><label for="beforeLong">FOCUS SESSIONS BEFORE LONG BREAK</label><input id="beforeLong" type="number" min="2" max="8" value="4"></div>
+      </div>
+      <button class="btn primary" type="button" onclick="savePresets()">Save Pomodoro Settings</button>
+    </div>
+
+    <div class="card">
+      <h3>Daily Goals</h3>
+      <p class="small">Goals are for one calendar day.</p>
+      <div class="row">
+        <div><label for="goalTime">TIME GOAL (MIN)</label><input id="goalTime" type="number" min="0" max="720" value="120"></div>
+        <div><label for="goalPages">PAGES GOAL</label><input id="goalPages" type="number" min="0" max="500" value="10"></div>
+        <div><label for="goalSess">SESSIONS GOAL</label><input id="goalSess" type="number" min="0" max="20" value="4"></div>
+      </div>
+      <button class="btn primary" type="button" onclick="saveGoals()">Save Goals</button>
+    </div>
+
+    <div class="card">
+      <h3>Room Time's Up Messages</h3>
+      <p class="small">Customize the alarm heading and message for each room. Placeholders: {time}, {task}, {mode}.</p>
+      <label for="tuPracticalTitle">PRACTICAL ROOM TITLE</label>
+      <input id="tuPracticalTitle" maxlength="80">
+      <label for="tuPracticalBody">PRACTICAL ROOM MESSAGE</label>
+      <input id="tuPracticalBody" maxlength="160">
+
+      <label for="tuSubjectTitle">SUBJECT FOCUS ROOM TITLE</label>
+      <input id="tuSubjectTitle" maxlength="80">
+      <label for="tuSubjectBody">SUBJECT FOCUS ROOM MESSAGE</label>
+      <input id="tuSubjectBody" maxlength="160">
+
+      <label for="tuRevisionTitle">REVISION ROOM TITLE</label>
+      <input id="tuRevisionTitle" maxlength="80">
+      <label for="tuRevisionBody">REVISION ROOM MESSAGE</label>
+      <input id="tuRevisionBody" maxlength="160">
+
+      <label for="tuCustomTitle">CUSTOM ROOM TITLE</label>
+      <input id="tuCustomTitle" maxlength="80">
+      <label for="tuCustomBody">CUSTOM ROOM MESSAGE</label>
+      <input id="tuCustomBody" maxlength="160">
+
+      <div class="btnrow">
+        <button class="btn primary" type="button" onclick="saveRoomTimesUp()">Save Time's Up Messages</button>
+        <button class="btn secondary" type="button" onclick="resetRoomTimesUp()">Reset Defaults</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Alarm Sound</h3>
+      <p class="small">Tap any sound to hear it right now. Highlighted button is selected.</p>
+      <p class="small" style="background:var(--surface-2);padding:10px;border-radius:10px"><b>Now selected:</b> <span id="alarmNowText">Melody • Loud</span></p>
+      <span id="labelSoundStyle" class="small" style="font-weight:800;letter-spacing:1px;display:block">1. CHOOSE SOUND STYLE</span>
+      <div class="optRow" role="group" aria-labelledby="labelSoundStyle">
+        <button class="optBtn" id="btnChime" type="button" aria-pressed="false" onclick="setSoundStyle('chime')">Chime<small>Soft • Sweet</small></button>
+        <button class="optBtn on" id="btnMelody" type="button" aria-pressed="true" onclick="setSoundStyle('melody')">Melody<small>Happy Tune</small></button>
+        <button class="optBtn" id="btnBell" type="button" aria-pressed="false" onclick="setSoundStyle('bell')">Bell<small>Temple Bell</small></button>
+      </div>
+      <span id="labelLoudness" class="small" style="font-weight:800;letter-spacing:1px;display:block">2. HOW LOUD?</span>
+      <div class="optRow" role="group" aria-labelledby="labelLoudness">
+        <button class="optBtn" id="btnNormal" type="button" aria-pressed="false" onclick="setAlarmMode('normal')">Normal<small>Soft</small></button>
+        <button class="optBtn on" id="btnLoud" type="button" aria-pressed="true" onclick="setAlarmMode('loud')">Loud<small>Strong</small></button>
+        <button class="optBtn" id="btnExtra" type="button" aria-pressed="false" onclick="setAlarmMode('extra')">Extra Loud<small>Loudest</small></button>
+      </div>
+      <button class="btn primary" type="button" onclick="testAlarm()">🔊 Test Alarm Sound — Tap to Check</button>
+    </div>
+
+    <div class="card">
+      <h3>About and Data</h3>
+      <p class="small">Data is saved in this browser. No account. No cloud. Clearing browser data will clear history.</p>
+      <div class="btnrow">
+        <button class="btn secondary" type="button" onclick="exportJSONBackup()">Export JSON Backup</button>
+        <button class="btn secondary" type="button" onclick="triggerJSONRestore()">Import JSON Restore</button>
+      </div>
+      <input id="jsonRestoreInput" type="file" accept="application/json,.json" class="hidden" onchange="handleJSONRestoreFile(event)">
+      <button class="btn secondary" type="button" style="margin-top:10px" onclick="showTab('timer')">Back to Timer</button>
+    </div>
+  </div>
+
+  <!-- ALARM OVERLAY -->
+  <div id="alarmBox" role="dialog" aria-modal="true" aria-labelledby="alarmHeading">
+    <div style="font-size:42px">⏰</div>
+    <h2 id="alarmHeading">Time's Up!</h2>
+    <p id="alarmSub">Your session is complete.</p>
+    <div id="alarmPagesWrap">
+      <label for="wroteInput" class="hidden">Pages written</label>
+      <input id="wroteInput" type="number" min="0" max="500" placeholder="Pages written? Example: 4">
+    </div>
+    <button style="background:#FFFFFF;color:#111111" type="button" onclick="saveWrote()">STOP ALARM AND SAVE</button>
+    <button style="background:#111827;color:#FFFFFF" type="button" onclick="saveAndStartNext()">SAVE &amp; START NEXT SESSION</button>
+    <button style="background:transparent;color:#FFFFFF" type="button" onclick="stopAlarmOnly()">Stop Alarm (0 Pages)</button>
+  </div>
+
+  <!-- NON-BLOCKING MODAL -->
+  <div id="modalBackdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">Confirm</h3>
+      <p class="small" id="modalMsg" style="margin-top:8px"></p>
+      <div id="modalInputWrap" class="hidden">
+        <label for="modalInput" id="modalInputLabel" class="hidden">Input value</label>
+        <input id="modalInput" type="text" maxlength="120">
+      </div>
+      <div class="btnrow">
+        <button class="btn secondary" id="modalCancel" type="button">Cancel</button>
+        <button class="btn primary" id="modalOk" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROOM_KEYS = ['practical', 'subject', 'revision', 'custom'];
+
+    const defaultRoomTimesUp = {
+      practical: { title: "Practical Time's Up!", body: 'Focused {time} on {task}. Enter your written pages below.' },
+      subject: { title: "Subject Focus Complete!", body: 'Completed {time} of {mode} on {task}.' },
+      revision: { title: "Revision Block Done!", body: 'Finished {time} of quick revision on {task}.' },
+      custom: { title: "Custom Timer Complete!", body: 'Your {time} {mode} session on {task} is done.' }
+    };
+
+    const defaultSettings = {
+      presets: { Focus: 25, 'Short Break': 5, 'Long Break': 15 },
+      beforeLong: 4,
+      goals: { time: 120, pages: 10, sessions: 4 },
+      sound: 'melody',
+      alarmMode: 'loud',
+      customSec: 25 * 60,
+      theme: null,
+      roomTimesUp: defaultRoomTimesUp
+    };
+
+    function getSystemTheme() {
+      try {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          return 'dark';
+        }
+      } catch (e) {}
+      return 'light';
+    }
+
+    const parsedSavedSettings = (() => {
+      try {
+        return JSON.parse(localStorage.getItem('ft_settings') || 'null') || {};
+      } catch (e) {
+        return {};
+      }
+    })();
+
+    let settings = Object.assign({}, defaultSettings, parsedSavedSettings, {
+      presets: Object.assign({}, defaultSettings.presets, (parsedSavedSettings && parsedSavedSettings.presets) || {}),
+      goals: Object.assign({}, defaultSettings.goals, (parsedSavedSettings && parsedSavedSettings.goals) || {}),
+      theme: parsedSavedSettings && (parsedSavedSettings.theme === 'dark' || parsedSavedSettings.theme === 'light')
+        ? parsedSavedSettings.theme
+        : getSystemTheme(),
+      roomTimesUp: {
+        practical: Object.assign({}, defaultRoomTimesUp.practical, (parsedSavedSettings.roomTimesUp && parsedSavedSettings.roomTimesUp.practical) || {}),
+        subject: Object.assign({}, defaultRoomTimesUp.subject, (parsedSavedSettings.roomTimesUp && parsedSavedSettings.roomTimesUp.subject) || {}),
+        revision: Object.assign({}, defaultRoomTimesUp.revision, (parsedSavedSettings.roomTimesUp && parsedSavedSettings.roomTimesUp.revision) || {}),
+        custom: Object.assign({}, defaultRoomTimesUp.custom, (parsedSavedSettings.roomTimesUp && parsedSavedSettings.roomTimesUp.custom) || {})
+      }
+    });
+
+    let days = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('ft_days') || '{}');
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    })();
+
+    // Create clean independent timer state for each room
+    function makeDefaultRoomTimer(roomKey) {
+      const initialMode = roomKey === 'custom' ? 'Custom' : 'Focus';
+      const initialTotal = roomKey === 'custom'
+        ? Math.max(10, Math.min(5 * 3600, +settings.customSec || 25 * 60))
+        : (settings.presets.Focus || 25) * 60;
+      return {
+        mode: initialMode,
+        totalSeconds: initialTotal,
+        secondsLeft: initialTotal,
+        isRunning: false,
+        runStart: null,
+        endAt: null,
+        elapsedBase: 0,
+        sessionSaved: false,
+        sessionId: 's' + Date.now() + '_' + roomKey,
+        cycleFocusDone: 0
+      };
+    }
+
+    // Independent per-room timer states persisted under ft_rooms_timer + ft_timer
+    let roomTimers = (() => {
+      const map = {};
+      ROOM_KEYS.forEach((rk) => {
+        map[rk] = makeDefaultRoomTimer(rk);
+      });
+      try {
+        const savedMap = JSON.parse(localStorage.getItem('ft_rooms_timer') || 'null');
+        if (savedMap && typeof savedMap === 'object') {
+          ROOM_KEYS.forEach((rk) => {
+            if (savedMap[rk] && typeof savedMap[rk] === 'object') {
+              map[rk] = Object.assign({}, map[rk], savedMap[rk]);
+            }
+          });
+        }
+        const legacyRaw = localStorage.getItem('ft_timer');
+        if (legacyRaw) {
+          const leg = JSON.parse(legacyRaw);
+          if (leg && typeof leg === 'object') {
+            const targetRoom = ROOM_KEYS.includes(leg.room) ? leg.room : 'practical';
+            if (!savedMap || !savedMap[targetRoom] || (!savedMap[targetRoom].isRunning && leg.isRunning)) {
+              map[targetRoom] = Object.assign({}, map[targetRoom], leg);
+            }
+          }
+        }
+      } catch (e) {}
+      return map;
+    })();
+
+    // Persist Subject & Revision room topic labels across room switches and reloads
+    let roomSubjects = (() => {
+      const base = { subject: '', revision: '' };
+      try {
+        const saved = JSON.parse(localStorage.getItem('ft_room_subjects') || 'null');
+        if (saved && typeof saved === 'object') {
+          return {
+            subject: typeof saved.subject === 'string' ? saved.subject.slice(0, 80) : '',
+            revision: typeof saved.revision === 'string' ? saved.revision.slice(0, 80) : ''
+          };
+        }
+      } catch (e) {}
+      return base;
+    })();
+
+    function saveRoomSubjects() {
+      try {
+        localStorage.setItem('ft_room_subjects', JSON.stringify(roomSubjects));
+      } catch (e) {}
+    }
+
+    let currentRoom = 'practical';
+    let mode = roomTimers.practical.mode;
+    let totalSeconds = roomTimers.practical.totalSeconds;
+    let secondsLeft = roomTimers.practical.secondsLeft;
+    let isRunning = roomTimers.practical.isRunning;
+    let runStart = roomTimers.practical.runStart;
+    let endAt = roomTimers.practical.endAt;
+    let elapsedBase = roomTimers.practical.elapsedBase;
+    let sessionSaved = roomTimers.practical.sessionSaved;
+    let sessionId = roomTimers.practical.sessionId;
+    let cycleFocusDone = roomTimers.practical.cycleFocusDone;
+
+    let audioCtx = null;
+    let alarmTimer = null;
+    let pendingSession = null;
+    let wakeLockSentinel = null;
+    let deferredInstallPrompt = null;
+    let toastTimer = null;
+    let scheduledNotifyTimer = null;
+
+    function esc(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function syncActiveRoomToState(roomKey) {
+      const rt = roomTimers[roomKey] || makeDefaultRoomTimer(roomKey);
+      mode = rt.mode;
+      totalSeconds = rt.totalSeconds;
+      secondsLeft = rt.secondsLeft;
+      isRunning = Boolean(rt.isRunning);
+      runStart = rt.runStart || null;
+      endAt = rt.endAt || null;
+      elapsedBase = rt.elapsedBase || 0;
+      sessionSaved = Boolean(rt.sessionSaved);
+      sessionId = rt.sessionId || ('s' + Date.now() + '_' + roomKey);
+      cycleFocusDone = rt.cycleFocusDone || 0;
+    }
+
+    function captureStateToRoom(roomKey) {
+      let left = secondsLeft;
+      if (isRunning && endAt) {
+        left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      }
+      roomTimers[roomKey] = {
+        mode,
+        totalSeconds,
+        secondsLeft: left,
+        isRunning: Boolean(isRunning),
+        runStart: isRunning ? runStart : null,
+        endAt: isRunning ? endAt : null,
+        elapsedBase: isRunning ? elapsedBase : Math.max(0, totalSeconds - left),
+        sessionSaved: Boolean(sessionSaved),
+        sessionId: sessionId || ('s' + Date.now() + '_' + roomKey),
+        cycleFocusDone: cycleFocusDone || 0
+      };
+    }
+
+    function anyRoomRunning() {
+      captureStateToRoom(currentRoom);
+      return ROOM_KEYS.some((rk) => Boolean(roomTimers[rk] && roomTimers[rk].isRunning));
+    }
+
+    function saveTimerState() {
+      try {
+        captureStateToRoom(currentRoom);
+        localStorage.setItem('ft_rooms_timer', JSON.stringify(roomTimers));
+        const activeSnapshot = Object.assign({}, roomTimers[currentRoom], { room: currentRoom });
+        localStorage.setItem('ft_timer', JSON.stringify(activeSnapshot));
+      } catch (e) {}
+    }
+
+    function clearTimerState() {
+      try {
+        captureStateToRoom(currentRoom);
+        localStorage.setItem('ft_rooms_timer', JSON.stringify(roomTimers));
+        localStorage.removeItem('ft_timer');
+      } catch (e) {}
+    }
+
+    function updateRoomBadges() {
+      captureStateToRoom(currentRoom);
+      ROOM_KEYS.forEach((rk) => {
+        const badge = document.getElementById('badge-' + rk);
+        if (!badge) return;
+        const rt = roomTimers[rk];
+        const active = Boolean(rt && rt.isRunning);
+        badge.classList.toggle('hidden', !active);
+        if (active) {
+          const rem = rt.endAt ? Math.max(0, Math.ceil((rt.endAt - Date.now()) / 1000)) : (rt.secondsLeft || 0);
+          badge.textContent = 'LIVE ' + fmt(rem);
+        }
+      });
+    }
+
+    function askModal(opts) {
+      return new Promise((resolve) => {
+        const bd = document.getElementById('modalBackdrop');
+        const t = document.getElementById('modalTitle');
+        const m = document.getElementById('modalMsg');
+        const iw = document.getElementById('modalInputWrap');
+        const inp = document.getElementById('modalInput');
+        const inpLbl = document.getElementById('modalInputLabel');
+        const cBtn = document.getElementById('modalCancel');
+        const okBtn = document.getElementById('modalOk');
+        const prevFocus = document.activeElement;
+
+        t.textContent = opts.title || 'Confirm';
+        m.textContent = opts.message || '';
+        okBtn.textContent = opts.okText || 'OK';
+
+        if (opts.prompt) {
+          iw.classList.remove('hidden');
+          inp.type = opts.inputType || 'number';
+          if (opts.inputLabel) inpLbl.textContent = opts.inputLabel;
+          inp.value = opts.defaultValue != null ? String(opts.defaultValue) : '';
+        } else {
+          iw.classList.add('hidden');
+          inp.value = '';
+        }
+
+        bd.classList.remove('hidden');
+
+        const focusables = Array.from(bd.querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(
+          (el) => !el.closest('.hidden') && !el.disabled
+        );
+        const firstEl = opts.prompt ? inp : (okBtn || focusables[0]);
+        const lastEl = focusables[focusables.length - 1] || okBtn;
+        setTimeout(() => { if (firstEl) firstEl.focus(); }, 20);
+
+        function cleanup() {
+          bd.classList.add('hidden');
+          cBtn.removeEventListener('click', onCancel);
+          okBtn.removeEventListener('click', onOk);
+          bd.removeEventListener('click', onBackdrop);
+          document.removeEventListener('keydown', onKeyDown, true);
+          if (prevFocus && typeof prevFocus.focus === 'function') {
+            setTimeout(() => prevFocus.focus(), 10);
+          }
+        }
+
+        function finish(val) {
+          cleanup();
+          resolve(val);
+        }
+
+        function onCancel() { finish(opts.prompt ? null : false); }
+        function onOk() { finish(opts.prompt ? inp.value : true); }
+        function onBackdrop(e) { if (e.target === bd) onCancel(); }
+        function onKeyDown(e) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            onCancel();
+            return;
+          }
+          if (e.key === 'Tab' && focusables.length > 0) {
+            if (e.shiftKey && document.activeElement === firstEl) {
+              e.preventDefault();
+              lastEl.focus();
+            } else if (!e.shiftKey && document.activeElement === lastEl) {
+              e.preventDefault();
+              firstEl.focus();
+            }
+          }
+        }
+
+        cBtn.addEventListener('click', onCancel);
+        okBtn.addEventListener('click', onOk);
+        bd.addEventListener('click', onBackdrop);
+        document.addEventListener('keydown', onKeyDown, true);
+      });
+    }
+
+    function applyTheme() {
+      const isDark = settings.theme === 'dark';
+      document.body.classList.toggle('dark', isDark);
+      const btn = document.getElementById('themeBtn');
+      if (btn) btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+      const sel = document.getElementById('themeSelect');
+      if (sel) sel.value = isDark ? 'dark' : 'light';
+      const meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', isDark ? '#0E0D14' : '#F6F5F1');
+    }
+
+    function setTheme(val) {
+      settings.theme = val === 'dark' ? 'dark' : 'light';
+      try { localStorage.setItem('ft_settings', JSON.stringify(settings)); } catch (e) {}
+      applyTheme();
+    }
+
+    function toggleTheme() {
+      setTheme(settings.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    function isStandalonePWA() {
+      try {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || Boolean(window.navigator.standalone);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function syncStandaloneUI() {
+      const tip = document.getElementById('installTipCard');
+      if (tip) tip.classList.toggle('hidden', isStandalonePWA());
+    }
+
+    async function promptInstallApp() {
+      if (!deferredInstallPrompt) {
+        toast('Use browser menu -> Add to Home Screen.');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch (e) {}
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('installBtn');
+      if (btn) btn.classList.add('hidden');
+    }
+
+    async function requestWakeLock() {
+      try {
+        if (!anyRoomRunning()) return;
+        if ('wakeLock' in navigator && typeof navigator.wakeLock.request === 'function') {
+          if (!wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => {
+              wakeLockSentinel = null;
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (e) {
+        wakeLockSentinel = null;
+      }
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function dateKeyOffset(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function getToday() {
+      const k = todayKey();
+      if (!days[k]) days[k] = { date: k, totalPages: 10, donePages: 0, task: '', sessions: [], focusSec: 0 };
+      if (!Array.isArray(days[k].sessions)) days[k].sessions = [];
+      return days[k];
+    }
+
+    function saveDays() {
+      try { localStorage.setItem('ft_days', JSON.stringify(days)); } catch (e) {}
+    }
+
+    function fmt(s) {
+      s = Math.max(0, Math.floor(s));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h > 0) {
+        return h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+      }
+      return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+    }
+
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m;
+      t.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    function toggleQuickGuide() {
+      const box = document.getElementById('quickGuideBox');
+      const btn = document.getElementById('guideToggleBtn');
+      const open = !box.classList.contains('show');
+      box.classList.toggle('show', open);
+      if (btn) btn.setAttribute('aria-expanded', String(open));
+    }
+
+    async function copyEndTime() {
+      const targetMs = (isRunning && endAt) ? endAt : (Date.now() + secondsLeft * 1000);
+      const label = new Date(targetMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(label);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = label;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        toast('Copied End Time: ' + label);
+      } catch (e) {
+        toast('End Time: ' + label);
+      }
+    }
+
+    function showTab(t) {
+      ['rooms', 'timer', 'stats', 'history', 'settings'].forEach((x) => {
+        document.getElementById('tab-' + x).classList.toggle('hidden', x !== t);
+        const nb = document.getElementById('nav-' + x);
+        if (nb) {
+          const active = (t === 'timer' && x === 'rooms') ? true : x === t;
+          nb.classList.toggle('on', active);
+          nb.setAttribute('aria-pressed', String(active));
+        }
+      });
+      window.scrollTo(0, 0);
+      if (t === 'rooms') updateRoomBadges();
+      if (t === 'timer') updateAll(false);
+      if (t === 'stats') renderStats();
+      if (t === 'history') renderHistory();
+      if (t === 'settings') syncSettings();
+    }
+
+    function syncSettings() {
+      document.getElementById('presetFocus').value = settings.presets.Focus;
+      document.getElementById('presetShort').value = settings.presets['Short Break'];
+      document.getElementById('presetLong').value = settings.presets['Long Break'];
+      document.getElementById('beforeLong').value = settings.beforeLong;
+      document.getElementById('goalTime').value = settings.goals.time;
+      document.getElementById('goalPages').value = settings.goals.pages;
+      document.getElementById('goalSess').value = settings.goals.sessions;
+
+      const rtu = settings.roomTimesUp || defaultRoomTimesUp;
+      document.getElementById('tuPracticalTitle').value = rtu.practical.title;
+      document.getElementById('tuPracticalBody').value = rtu.practical.body;
+      document.getElementById('tuSubjectTitle').value = rtu.subject.title;
+      document.getElementById('tuSubjectBody').value = rtu.subject.body;
+      document.getElementById('tuRevisionTitle').value = rtu.revision.title;
+      document.getElementById('tuRevisionBody').value = rtu.revision.body;
+      document.getElementById('tuCustomTitle').value = rtu.custom.title;
+      document.getElementById('tuCustomBody').value = rtu.custom.body;
+
+      applyTheme();
+      updateAlarmUI();
+    }
+
+    function saveRoomTimesUp() {
+      settings.roomTimesUp = {
+        practical: {
+          title: (document.getElementById('tuPracticalTitle').value || '').trim() || defaultRoomTimesUp.practical.title,
+          body: (document.getElementById('tuPracticalBody').value || '').trim() || defaultRoomTimesUp.practical.body
+        },
+        subject: {
+          title: (document.getElementById('tuSubjectTitle').value || '').trim() || defaultRoomTimesUp.subject.title,
+          body: (document.getElementById('tuSubjectBody').value || '').trim() || defaultRoomTimesUp.subject.body
+        },
+        revision: {
+          title: (document.getElementById('tuRevisionTitle').value || '').trim() || defaultRoomTimesUp.revision.title,
+          body: (document.getElementById('tuRevisionBody').value || '').trim() || defaultRoomTimesUp.revision.body
+        },
+        custom: {
+          title: (document.getElementById('tuCustomTitle').value || '').trim() || defaultRoomTimesUp.custom.title,
+          body: (document.getElementById('tuCustomBody').value || '').trim() || defaultRoomTimesUp.custom.body
+        }
+      };
+      try { localStorage.setItem('ft_settings', JSON.stringify(settings)); } catch (e) {}
+      toast("Room Time's Up messages saved.");
+    }
+
+    function resetRoomTimesUp() {
+      settings.roomTimesUp = JSON.parse(JSON.stringify(defaultRoomTimesUp));
+      try { localStorage.setItem('ft_settings', JSON.stringify(settings)); } catch (e) {}
+      syncSettings();
+      toast("Reset Time's Up messages to defaults.");
+    }
+
+    function updateAlarmUI() {
+      const map = { chime: 'Chime', melody: 'Melody', bell: 'Bell', normal: 'Normal', loud: 'Loud', extra: 'Extra Loud' };
+      const txt = document.getElementById('alarmNowText');
+      if (txt) txt.textContent = (map[settings.sound] || settings.sound) + ' • ' + (map[settings.alarmMode] || settings.alarmMode);
+      ['Chime', 'Melody', 'Bell'].forEach((n) => {
+        const b = document.getElementById('btn' + n);
+        const on = settings.sound === n.toLowerCase();
+        if (b) {
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', String(on));
+        }
+      });
+      ['Normal', 'Loud', 'Extra'].forEach((n) => {
+        const b = document.getElementById('btn' + n);
+        const on = n === 'Extra' ? settings.alarmMode === 'extra' : settings.alarmMode === n.toLowerCase();
+        if (b) {
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', String(on));
+        }
+      });
+    }
+
+    function savePresets() {
+      settings.presets.Focus = Math.max(1, Math.min(180, +document.getElementById('presetFocus').value || 25));
+      settings.presets['Short Break'] = Math.max(1, Math.min(60, +document.getElementById('presetShort').value || 5));
+      settings.presets['Long Break'] = Math.max(1, Math.min(90, +document.getElementById('presetLong').value || 15));
+      settings.beforeLong = Math.max(2, Math.min(8, +document.getElementById('beforeLong').value || 4));
+      try { localStorage.setItem('ft_settings', JSON.stringify(settings)); } catch (e) {}
+      toast('Pomodoro settings saved.');
+      if (!isRunning && mode !== 'Custom') {
+        beginSession(mode, settings.presets[mode] * 60);
+      }
+    }
+
+    function saveGoals() {
+      settings.goals = {
+        time: Math.max(0, +document.getElementById('goalTime').value || 0),
+        pages: Math.max(0, +document.getElementById('goalPages').value || 0),
+        sessions: Math.max(0, +document.getElementById('goalSess').value || 0)
+      };
+      try { localStorage.setItem('ft_settings', JSON.stringify(settings)); } catch (e) {}
+      toast('Goals saved.');
+      updateAll(false);
+    }
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        g.gain.value = 0.0001;
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start();
+        o.stop(audioCtx.currentTime + 0.05);
+      } catch (e) {}
+    }
+
+    function playTone() {
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const vol = settings.alarmMode === 'normal' ? 0.45 : settings.alarmMode === 'extra' ? 0.9 : 0.65;
+        const notes = settings.sound === 'bell' ? [523, 659, 784, 1046, 784, 659] : settings.sound === 'chime' ? [659, 784, 880, 1046, 880, 784] : [523, 659, 784, 1046, 784, 659, 523, 659];
+        notes.forEach((f, i) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.frequency.value = f;
+          const t = audioCtx.currentTime + i * 0.28;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(vol, t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(t);
+          o.stop(t + 1.0);
+        });
+        try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+      } catch (e) {}
+    }
+
+    function testAlarm() {
+      unlockAudio();
+      clearInterval(alarmTimer);
+      playTone();
+      try {
+        if ('speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance('Time is up. Time is up.');
+          u.volume = 1;
+          speechSynthesis.cancel();
+          speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+      toast('If you hear this tune, your alarm works.');
+      alarmTimer = setInterval(playTone, 2500);
+      setTimeout(() => { clearInterval(alarmTimer); }, 8000);
+    }
+
+    function stopTestSound() {
+      clearInterval(alarmTimer);
+      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+      toast('Test sound stopped.');
+    }
+
+    function setSoundStyle(v) {
+      unlockAudio();
+      clearInterval(alarmTimer);
+      settings.sound = v;
+      try { localStorage.setItem('ft_settings', JSON.stringify(settings)); } catch (e) {}
+      updateAlarmUI();
+      playTone();
+      toast('Sound set to ' + v + '.');
+    }
+
+    function setAlarmMode(v) {
+      unlockAudio();
+      clearInterval(alarmTimer);
+      settings.alarmMode = v;
+      try { localStorage.setItem('ft_settings', JSON.stringify(settings)); } catch (e) {}
+      updateAlarmUI();
+      playTone();
+      toast('Volume set to ' + v + '.');
+    }
+
+    function clearScheduledNotify() {
+      if (scheduledNotifyTimer) {
+        clearTimeout(scheduledNotifyTimer);
+        scheduledNotifyTimer = null;
+      }
+    }
+
+    function fireEndNotification(title, body, targetRoom) {
+      try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const rk = targetRoom || currentRoom;
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({
+            type: 'SHOW_NOTIFY',
+            title: title || "Time's Up!",
+            body: body || 'Your Focus Timer session is complete.',
+            tag: 'focus-timer-' + rk
+          });
+          return;
+        }
+        new Notification(title || "Time's Up!", {
+          body: body || 'Your Focus Timer session is complete.',
+          tag: 'focus-timer-' + rk
+        });
+      } catch (e) {}
+    }
+
+    async function enableNotify() {
+      try {
+        if (!('Notification' in window)) {
+          toast('This browser does not support notifications.');
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          toast('Notification blocked. Turn it ON in Phone Settings > Browser > Notifications.');
+          document.getElementById('notifyStatus').textContent = 'Status: Blocked';
+          return;
+        }
+        document.getElementById('notifyStatus').textContent = 'Status: ON';
+        toast('Notification ON.');
+        scheduleEndNotify();
+      } catch (e) {
+        toast('Could not turn ON notification.');
+      }
+    }
+
+    function scheduleEndNotify() {
+      clearScheduledNotify();
+      try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        if (!isRunning || !endAt) return;
+        const delay = Math.max(0, endAt - Date.now());
+        if (delay <= 0) return;
+        const sessionMode = mode;
+        const sessionRoom = currentRoom;
+        const nTitle = "Time's Up!";
+        const nBody = 'Your ' + sessionMode + ' session in ' + sessionRoom + ' is complete.';
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({
+            type: 'SCHEDULE_NOTIFY',
+            delay: delay,
+            title: nTitle,
+            body: nBody,
+            tag: 'focus-timer-' + sessionRoom
+          });
+          return;
+        }
+        scheduledNotifyTimer = setTimeout(() => {
+          fireEndNotification(nTitle, nBody, sessionRoom);
+        }, delay);
+      } catch (e) {}
+    }
+
+    function fmtICS(d) {
+      function p(n) { return String(n).padStart(2, '0'); }
+      return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + 'T' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+    }
+
+    function setPhoneAlarm() {
+      try {
+        if (!isRunning && !endAt) {
+          toast('Press Start first, then tap Set Phone Alarm.');
+          return;
+        }
+        const end = endAt ? new Date(endAt) : new Date(Date.now() + secondsLeft * 1000);
+        const start = new Date(end.getTime() - 60 * 1000);
+        const ics = [
+          'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FocusTimer//EN',
+          'BEGIN:VEVENT', 'UID:focus-' + Date.now() + '@focustimer',
+          'DTSTAMP:' + fmtICS(new Date()), 'DTSTART:' + fmtICS(start), 'DTEND:' + fmtICS(end),
+          'SUMMARY:Focus Timer - Time\'s Up!',
+          'DESCRIPTION:Your ' + mode + ' session is complete. Open Focus Timer and save your pages.',
+          'BEGIN:VALARM', 'TRIGGER:0M', 'ACTION:DISPLAY', 'DESCRIPTION:Focus Timer - Time is Up!', 'END:VALARM',
+          'END:VEVENT', 'END:VCALENDAR'
+        ].join('\r\n');
+        const blob = new Blob([ics], { type: 'text/calendar' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'focus-timer-alarm.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
+        document.getElementById('phoneAlarmStatus').textContent = 'Calendar alarm file downloaded for ' + end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. Open it and add to your calendar.';
+        toast('Calendar alarm file downloaded.');
+      } catch (e) {
+        toast('Could not generate calendar alarm.');
+      }
+    }
+
+    // Restore each room's independent timer state and complete any expired running room timers
+    function restoreRoomTimers() {
+      const now = Date.now();
+      let activeRunningRoom = null;
+
+      ROOM_KEYS.forEach((rk) => {
+        const rt = roomTimers[rk] || makeDefaultRoomTimer(rk);
+        if (rt.isRunning && rt.endAt) {
+          if (rt.endAt > now) {
+            rt.secondsLeft = Math.ceil((rt.endAt - now) / 1000);
+            rt.elapsedBase = Math.max(0, (rt.totalSeconds || rt.secondsLeft) - rt.secondsLeft);
+            rt.runStart = now;
+            if (!activeRunningRoom) activeRunningRoom = rk;
+          } else {
+            const expiredTotal = rt.totalSeconds || (settings.presets.Focus * 60);
+            const expiredMode = rt.mode || 'Focus';
+            const expiredId = rt.sessionId || ('s' + now + '_' + rk);
+            roomTimers[rk] = Object.assign({}, makeDefaultRoomTimer(rk), {
+              mode: expiredMode,
+              totalSeconds: expiredTotal,
+              secondsLeft: expiredTotal,
+              isRunning: false,
+              runStart: null,
+              endAt: null,
+              elapsedBase: 0,
+              sessionSaved: true,
+              cycleFocusDone: rt.cycleFocusDone || 0
+            });
+            const d = getToday();
+            const task = rk === 'practical'
+              ? (d.task || 'Practical Work')
+              : ((roomSubjects[rk] || '').trim() || (rk === 'revision' ? 'Revision' : (rk === 'custom' ? 'Custom Focus' : 'Subject Study')));
+            d.sessions.push({
+              id: expiredId,
+              type: expiredMode,
+              room: rk,
+              task,
+              plannedSec: expiredTotal,
+              elapsedSec: expiredTotal,
+              pages: 0,
+              startTime: new Date(rt.endAt - expiredTotal * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              endTime: new Date(rt.endAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              completed: true,
+              early: false
+            });
+            recompute(d);
+            saveDays();
+            toast(rk.charAt(0).toUpperCase() + rk.slice(1) + ' timer finished while away and was saved.');
+          }
+        }
+        roomTimers[rk] = rt;
+      });
+
+      if (activeRunningRoom) {
+        currentRoom = activeRunningRoom;
+      }
+      syncActiveRoomToState(currentRoom);
+      saveTimerState();
+      return Boolean(activeRunningRoom);
+    }
+
+    function applyModeButtonsUI(m) {
+      ['mFocus', 'mShort', 'mLong', 'mCustom'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.remove('on');
+        el.setAttribute('aria-pressed', 'false');
+      });
+      const map = { Focus: 'mFocus', 'Short Break': 'mShort', 'Long Break': 'mLong', Custom: 'mCustom' };
+      if (map[m]) {
+        const activeBtn = document.getElementById(map[m]);
+        activeBtn.classList.add('on');
+        activeBtn.setAttribute('aria-pressed', 'true');
+      }
+      document.getElementById('modeLabel').textContent = m.toUpperCase() + ' SESSION';
+      document.getElementById('customPanel').classList.toggle('show', m === 'Custom');
+    }
+
+    function applyRoomPanelsUI(room) {
+      const pages = document.getElementById('pagesCard');
+      const subj = document.getElementById('subjectCard');
+      const cp = document.getElementById('customPanel');
+      const label = document.getElementById('roomLabel');
+
+      if (room === 'practical') {
+        pages.classList.remove('hidden');
+        subj.classList.add('hidden');
+        cp.classList.toggle('show', mode === 'Custom');
+        label.textContent = 'PRACTICAL ROOM — PAGES + TIMER';
+      } else if (room === 'subject') {
+        pages.classList.add('hidden');
+        subj.classList.remove('hidden');
+        cp.classList.toggle('show', mode === 'Custom');
+        label.textContent = 'SUBJECT FOCUS ROOM — FOCUS ONLY';
+      } else if (room === 'revision') {
+        pages.classList.add('hidden');
+        subj.classList.remove('hidden');
+        cp.classList.toggle('show', mode === 'Custom');
+        label.textContent = 'REVISION ROOM — QUICK REVISION';
+      } else if (room === 'custom') {
+        pages.classList.add('hidden');
+        subj.classList.add('hidden');
+        cp.classList.add('show');
+        label.textContent = 'CUSTOM ROOM — YOUR TIME';
+      }
+    }
+
+    function openRoom(room) {
+      saveTimerState();
+      currentRoom = ROOM_KEYS.includes(room) ? room : 'practical';
+      syncActiveRoomToState(currentRoom);
+
+      if (currentRoom === 'custom') {
+        const cSec = Math.max(10, Math.min(5 * 3600, +settings.customSec || 25 * 60));
+        document.getElementById('manH').value = Math.floor(cSec / 3600);
+        document.getElementById('manM').value = Math.floor((cSec % 3600) / 60);
+        document.getElementById('manS').value = cSec % 60;
+      }
+
+      if (currentRoom === 'subject' || currentRoom === 'revision') {
+        const subjInp = document.getElementById('subjectName');
+        const savedTopic = roomSubjects[currentRoom] || '';
+        if (subjInp) subjInp.value = savedTopic;
+        document.getElementById('subjectShow').textContent = savedTopic || 'No subject yet — type below';
+      }
+      applyRoomPanelsUI(currentRoom);
+      applyModeButtonsUI(mode);
+      updateAll(false);
+      showTab('timer');
+    }
+
+    function updateSubject() {
+      const v = (document.getElementById('subjectName').value || '').trim().slice(0, 80);
+      if (currentRoom === 'subject' || currentRoom === 'revision') {
+        roomSubjects[currentRoom] = v;
+        saveRoomSubjects();
+      }
+      document.getElementById('subjectShow').textContent = v || 'No subject yet — type below';
+    }
+
+    function pickSubjectChip(name) {
+      const inp = document.getElementById('subjectName');
+      inp.value = name;
+      updateSubject();
+      inp.focus();
+    }
+
+    function updatePages() {
+      const d = getToday();
+      let v = parseInt(document.getElementById('totalPages').value, 10);
+      if (isNaN(v) || v < 1) v = 10;
+      if (v > 500) v = 500;
+      d.totalPages = v;
+      d.task = (document.getElementById('practName').value || '').trim().slice(0, 80);
+      saveDays();
+      updateAll(true);
+      toast('Saved: ' + v + ' pages');
+    }
+
+    function beginSession(m, secs) {
+      clearScheduledNotify();
+      mode = m;
+      totalSeconds = secs;
+      secondsLeft = secs;
+      elapsedBase = 0;
+      isRunning = false;
+      runStart = null;
+      endAt = null;
+      sessionSaved = false;
+      sessionId = 's' + Date.now() + '_' + currentRoom;
+      applyModeButtonsUI(m);
+      saveTimerState();
+      updateAll(true);
+    }
+
+    function setMode(m) {
+      unlockAudio();
+      if (isRunning) {
+        toast('Pause this room timer first, then change the mode.');
+        return;
+      }
+      if (m === 'Custom') {
+        const cSec = Math.max(10, Math.min(5 * 3600, +settings.customSec || 25 * 60));
+        document.getElementById('manH').value = Math.floor(cSec / 3600);
+        document.getElementById('manM').value = Math.floor((cSec % 3600) / 60);
+        document.getElementById('manS').value = cSec % 60;
+        beginSession('Custom', cSec);
+        return;
+      }
+      beginSession(m, settings.presets[m] * 60);
+    }
+
+    function quickSet(h, m, s) {
+      document.getElementById('manH').value = h;
+      document.getElementById('manM').value = m;
+      document.getElementById('manS').value = s;
+      toast('Tap Set Custom Time to apply.');
+    }
+
+    function setManual() {
+      unlockAudio();
+      const h = Math.max(0, Math.min(5, +document.getElementById('manH').value || 0));
+      const m = Math.max(0, Math.min(59, +document.getElementById('manM').value || 0));
+      const s = Math.max(0, Math.min(59, +document.getElementById('manS').value || 0));
+      const tot = h * 3600 + m * 60 + s;
+      if (tot <= 0) {
+        toast('Please set a time more than 0.');
+        return;
+      }
+      if (tot > 5 * 3600) {
+        toast('Maximum is 5 hours.');
+        return;
+      }
+      settings.customSec = tot;
+      try { localStorage.setItem('ft_settings', JSON.stringify(settings)); } catch (e) {}
+      beginSession('Custom', tot);
+      toast('Custom timer set: ' + fmt(tot));
+    }
+
+    function toggleStart() {
+      unlockAudio();
+      if (isRunning) {
+        elapsedBase = elapsedBase + Math.floor((Date.now() - runStart) / 1000);
+        secondsLeft = Math.max(0, totalSeconds - elapsedBase);
+        isRunning = false;
+        runStart = null;
+        endAt = null;
+        clearScheduledNotify();
+        if (!anyRoomRunning()) releaseWakeLock();
+      } else {
+        if (secondsLeft <= 0) {
+          secondsLeft = totalSeconds;
+          elapsedBase = 0;
+          sessionSaved = false;
+        }
+        if (!sessionId || sessionSaved) {
+          sessionId = 's' + Date.now() + '_' + currentRoom;
+          sessionSaved = false;
+        }
+        endAt = Date.now() + secondsLeft * 1000;
+        runStart = Date.now();
+        isRunning = true;
+        requestWakeLock();
+        scheduleEndNotify();
+      }
+      saveTimerState();
+      updateAll(false);
+    }
+
+    function resetTimer() {
+      clearScheduledNotify();
+      isRunning = false;
+      runStart = null;
+      endAt = null;
+      elapsedBase = 0;
+      secondsLeft = totalSeconds;
+      sessionSaved = false;
+      clearTimerState();
+      if (!anyRoomRunning()) releaseWakeLock();
+      updateAll(false);
+    }
+
+    async function skipSession() {
+      if (isRunning) {
+        toast('Pause first, then skip.');
+        return;
+      }
+      const ok = await askModal({
+        title: 'Skip Session?',
+        message: 'This session will be skipped and will not be saved.',
+        okText: 'Skip'
+      });
+      if (!ok) return;
+      sessionSaved = true;
+      clearTimerState();
+      clearScheduledNotify();
+      if (mode === 'Focus') {
+        const nextB = cycleFocusDone >= settings.beforeLong ? 'Long Break' : 'Short Break';
+        beginSession(nextB, settings.presets[nextB] * 60);
+      } else {
+        if (mode === 'Long Break') cycleFocusDone = 0;
+        beginSession('Focus', settings.presets.Focus * 60);
+      }
+    }
+
+    function finishEarly() {
+      if (!isRunning && elapsedBase === 0) {
+        toast('Start the timer first.');
+        return;
+      }
+      const el = isRunning ? elapsedBase + Math.floor((Date.now() - runStart) / 1000) : elapsedBase;
+      completeSession(Math.min(totalSeconds, el), true);
+    }
+
+    function completeSession(elapsed, early) {
+      clearScheduledNotify();
+      if (sessionSaved) return;
+      sessionSaved = true;
+      isRunning = false;
+      runStart = null;
+      endAt = null;
+      clearTimerState();
+      if (!anyRoomRunning()) releaseWakeLock();
+
+      const d = getToday();
+      const isFocus = mode === 'Focus' || mode === 'Custom';
+      let task = '';
+      if (currentRoom === 'practical') {
+        task = (document.getElementById('practName').value || '').trim() || d.task || 'Practical Work';
+      } else {
+        task = (document.getElementById('subjectName').value || '').trim() || (roomSubjects[currentRoom] || '').trim() || (currentRoom === 'revision' ? 'Revision' : 'Subject Study');
+      }
+
+      const clampedElapsed = Math.max(0, Math.min(elapsed, totalSeconds));
+      const rec = {
+        id: sessionId || ('s' + Date.now() + '_' + currentRoom),
+        type: mode,
+        room: currentRoom,
+        task,
+        plannedSec: totalSeconds,
+        elapsedSec: clampedElapsed,
+        pages: 0,
+        startTime: new Date(Date.now() - clampedElapsed * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        endTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        completed: true,
+        early: Boolean(early)
+      };
+
+      pendingSession = { dayKey: d.date, record: rec, isFocus, room: currentRoom };
+      d.sessions.push(rec);
+      recompute(d);
+      saveDays();
+      updateAll(false);
+      showAlarm(rec, isFocus);
+    }
+
+    function formatRoomTemplate(tpl, rec) {
+      return String(tpl || '')
+        .replace(/\{time\}/g, fmt(rec.elapsedSec))
+        .replace(/\{task\}/g, rec.task || 'My Work')
+        .replace(/\{mode\}/g, rec.type || mode);
+    }
+
+    function showAlarm(rec, isFocus) {
+      const box = document.getElementById('alarmBox');
+      const rtu = (settings.roomTimesUp && settings.roomTimesUp[currentRoom]) || defaultRoomTimesUp[currentRoom] || defaultRoomTimesUp.custom;
+      document.getElementById('alarmHeading').textContent = formatRoomTemplate(rtu.title, rec);
+      const customBody = formatRoomTemplate(rtu.body, rec);
+      document.getElementById('alarmSub').textContent = isFocus && currentRoom === 'practical'
+        ? (customBody + ' How many pages did you write?')
+        : customBody;
+      document.getElementById('alarmPagesWrap').style.display = isFocus && currentRoom === 'practical' ? 'block' : 'none';
+      document.getElementById('wroteInput').value = '';
+      box.style.display = 'block';
+      playTone();
+      try {
+        if ('speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance('Time is up. Your session is complete.');
+          u.volume = 1;
+          speechSynthesis.cancel();
+          speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+      clearInterval(alarmTimer);
+      alarmTimer = setInterval(playTone, 2500);
+    }
+
+    function stopAlarm() {
+      clearInterval(alarmTimer);
+      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+      document.getElementById('alarmBox').style.display = 'none';
+    }
+
+    function finalizePendingSession(pagesVal) {
+      const p = Math.max(0, Math.min(500, parseInt(pagesVal || '0', 10) || 0));
+      const completedType = (pendingSession && pendingSession.record && pendingSession.record.type) || mode;
+      let resolvedType = completedType;
+
+      if (pendingSession && days[pendingSession.dayKey]) {
+        const dayObj = days[pendingSession.dayKey];
+        const target = dayObj.sessions.find((s) => s.id === pendingSession.record.id) || dayObj.sessions[dayObj.sessions.length - 1];
+        if (target) {
+          resolvedType = target.type || completedType;
+          target.pages = pendingSession.isFocus ? p : 0;
+        }
+        if (pendingSession.isFocus && resolvedType === 'Focus') {
+          cycleFocusDone += 1;
+        }
+        recompute(dayObj);
+        saveDays();
+      }
+      pendingSession = null;
+      stopAlarm();
+      saveTimerState();
+      updateAll(false);
+      toast(p ? ('Saved: ' + p + ' pages.') : 'Saved.');
+      return resolvedType;
+    }
+
+    function saveWrote() {
+      finalizePendingSession(document.getElementById('wroteInput').value);
+    }
+
+    function saveAndStartNext() {
+      const finishedType = finalizePendingSession(document.getElementById('wroteInput').value);
+      if (currentRoom === 'custom') {
+        beginSession('Custom', settings.customSec || totalSeconds);
+      } else if (finishedType === 'Focus') {
+        const nextB = cycleFocusDone >= settings.beforeLong ? 'Long Break' : 'Short Break';
+        beginSession(nextB, settings.presets[nextB] * 60);
+      } else {
+        if (finishedType === 'Long Break') cycleFocusDone = 0;
+        beginSession('Focus', settings.presets.Focus * 60);
+      }
+      toggleStart();
+    }
+
+    function stopAlarmOnly() {
+      finalizePendingSession(0);
+    }
+
+    function recompute(d) {
+      if (!d || !Array.isArray(d.sessions)) return;
+      d.donePages = d.sessions.reduce((a, s) => a + ((s.type === 'Focus' || s.type === 'Custom') ? (Number(s.pages) || 0) : 0), 0);
+      d.focusSec = d.sessions.reduce((a, s) => a + ((s.type === 'Focus' || s.type === 'Custom') ? (Number(s.elapsedSec) || 0) : 0), 0);
+    }
+
+    async function undoLast() {
+      const d = getToday();
+      const last = d.sessions[d.sessions.length - 1];
+      if (!last) {
+        toast('Nothing to undo.');
+        return;
+      }
+      const ok = await askModal({
+        title: 'Undo Last Session?',
+        message: 'Remove "' + (last.task || last.type) + '" from today?',
+        okText: 'Undo'
+      });
+      if (!ok) return;
+      d.sessions.pop();
+      if (last.type === 'Focus' && cycleFocusDone > 0) cycleFocusDone--;
+      recompute(d);
+      saveDays();
+      updateAll(false);
+      toast('Last session removed.');
+    }
+
+    async function resetToday() {
+      const ok = await askModal({
+        title: 'Reset Today?',
+        message: 'This clears today only. Past history stays safe.',
+        okText: 'Reset'
+      });
+      if (!ok) return;
+      const today = getToday();
+      const k = today.date;
+      days[k] = {
+        date: k,
+        totalPages: today.totalPages,
+        donePages: 0,
+        task: today.task,
+        sessions: [],
+        focusSec: 0
+      };
+      cycleFocusDone = 0;
+      clearTimerState();
+      clearScheduledNotify();
+      if (!anyRoomRunning()) releaseWakeLock();
+      saveDays();
+      updateAll(true);
+      toast('Today reset. History is safe.');
+    }
+
+    function getGoalBadgesHTML(todayMin, todayPages, todaySess) {
+      const badges = [];
+      if (settings.goals.time > 0 && todayMin >= settings.goals.time) {
+        badges.push('<span class="badge-pill">✅ Time Goal Done (' + todayMin + '/' + settings.goals.time + 'm)</span>');
+      }
+      if (settings.goals.pages > 0 && todayPages >= settings.goals.pages) {
+        badges.push('<span class="badge-pill">✅ Pages Goal Done (' + todayPages + '/' + settings.goals.pages + 'p)</span>');
+      }
+      if (settings.goals.sessions > 0 && todaySess >= settings.goals.sessions) {
+        badges.push('<span class="badge-pill">✅ Sessions Goal Done (' + todaySess + '/' + settings.goals.sessions + ')</span>');
+      }
+      return badges.join('');
+    }
+
+    function renderLiveGoalStrip(d) {
+      const todayMin = Math.round((d.focusSec || 0) / 60);
+      const todaySess = d.sessions.filter((s) => s.type === 'Focus' || s.type === 'Custom').length;
+
+      function row(label, val, goal) {
+        if (!goal || goal <= 0) return '';
+        const pct = Math.min(100, Math.round((val / goal) * 100));
+        return '<div class="goal-row"><div class="goal-head"><span>' + esc(label) + '</span><span>' + val + ' / ' + goal + ' (' + pct + '%)</span></div><div class="progress"><div class="bar" style="width:' + pct + '%"></div></div></div>';
+      }
+
+      const pagesRow = currentRoom === 'practical' ? row('Today Pages Goal', d.donePages, settings.goals.pages) : '';
+      const html = '<h3 style="font-size:13px">Today\'s Live Goals</h3>' +
+        row('Today Focus Goal (min)', todayMin, settings.goals.time) +
+        pagesRow +
+        row('Today Sessions Goal', todaySess, settings.goals.sessions);
+
+      document.getElementById('liveGoalStrip').innerHTML = html;
+      document.getElementById('timerGoalBadges').innerHTML = getGoalBadgesHTML(todayMin, d.donePages, todaySess);
+    }
+
+    function updateClock() {
+      const left = Math.max(0, totalSeconds - (isRunning ? elapsedBase + Math.floor((Date.now() - runStart) / 1000) : elapsedBase));
+      document.getElementById('clock').textContent = fmt(isRunning ? left : secondsLeft);
+      document.getElementById('status').textContent = isRunning ? 'RUNNING' : 'PAUSED';
+      document.getElementById('startBtn').textContent = isRunning ? 'Pause' : 'Start';
+      document.getElementById('endsAt').textContent = (isRunning && endAt)
+        ? ('Ends at ' + new Date(endAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+        : 'Ends at --:--';
+      document.getElementById('realClock').textContent = new Date().toLocaleTimeString();
+    }
+
+    function updateAll(forceSyncInputs) {
+      const d = getToday();
+      recompute(d);
+      updateClock();
+      document.getElementById('cycleInfo').textContent = 'Cycle ' + (Math.floor(cycleFocusDone / settings.beforeLong) + 1) + ' • Focus ' + (Math.min((cycleFocusDone % settings.beforeLong) + 1, settings.beforeLong)) + ' of ' + settings.beforeLong;
+      document.getElementById('practShow').textContent = (d.task ? esc(d.task) + ' • ' : 'No task yet — type below • ') + todayKey();
+
+      const totalInp = document.getElementById('totalPages');
+      const nameInp = document.getElementById('practName');
+      if (forceSyncInputs || document.activeElement !== totalInp) {
+        totalInp.value = d.totalPages;
+      }
+      if (forceSyncInputs || document.activeElement !== nameInp) {
+        nameInp.value = d.task || '';
+      }
+
+      document.getElementById('doneInput').value = d.donePages;
+      document.getElementById('leftPages').textContent = Math.max(0, d.totalPages - d.donePages);
+      document.getElementById('sessCount').textContent = d.sessions.filter((s) => s.type === 'Focus' || s.type === 'Custom').length;
+
+      const pct = d.totalPages ? Math.min(100, Math.round(d.donePages / d.totalPages * 100)) : 0;
+      document.getElementById('pBar').style.width = pct + '%';
+      document.getElementById('doneLabel').textContent = d.donePages + ' / ' + d.totalPages + ' pages • ' + pct + '%';
+
+      document.getElementById('sessList').innerHTML = d.sessions.slice(-5).reverse().map((s) => {
+        const isWork = s.type === 'Focus' || s.type === 'Custom';
+        return '<div class="item"><span>' + esc(s.task || 'My Work') + ' • ' + esc(s.type) + ' • ' + fmt(s.elapsedSec) + '</span><b>' + (isWork ? ('+' + (s.pages || 0) + ' pages') : 'Break') + '</b></div>';
+      }).join('') || '<p class="small">No sessions yet today.</p>';
+
+      renderLiveGoalStrip(d);
+    }
+
+    function renderStats() {
+      const d = getToday();
+      recompute(d);
+      const todayMin = Math.round((d.focusSec || 0) / 60);
+      const todaySess = d.sessions.filter((s) => s.type === 'Focus' || s.type === 'Custom').length;
+
+      document.getElementById('statsGoalBadges').innerHTML = getGoalBadgesHTML(todayMin, d.donePages, todaySess);
+      document.getElementById('stTodayTime').textContent = todayMin + ' min';
+      document.getElementById('stTodayPages').textContent = d.donePages;
+      document.getElementById('stTodaySess').textContent = todaySess;
+
+      let weekSec = 0;
+      let activeDays = 0;
+      const now = new Date();
+      now.setHours(23, 59, 59, 999);
+      Object.keys(days).forEach((k) => {
+        const dd = days[k];
+        recompute(dd);
+        const dt = new Date(k + 'T00:00:00');
+        const diff = Math.floor((now - dt) / 86400000);
+        if (diff >= 0 && diff < 7) weekSec += dd.focusSec || 0;
+        if (diff >= 0 && diff < 30 && ((dd.focusSec || 0) > 0 || (dd.sessions && dd.sessions.length > 0))) {
+          activeDays += 1;
+        }
+      });
+      document.getElementById('stWeek').textContent = Math.round(weekSec / 60) + ' min';
+      document.getElementById('stStreak').textContent = activeDays + (activeDays === 1 ? ' day' : ' days');
+
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const series = [];
+      let maxMin = 1;
+      for (let i = 6; i >= 0; i--) {
+        const key = dateKeyOffset(i);
+        const entry = days[key];
+        if (entry) recompute(entry);
+        const mins = entry ? Math.round((entry.focusSec || 0) / 60) : 0;
+        if (mins > maxMin) maxMin = mins;
+        const dt = new Date(key + 'T00:00:00');
+        series.push({ key, lbl: i === 0 ? 'Today' : dayNames[dt.getDay()], mins });
+      }
+      document.getElementById('sevenDayChart').innerHTML = series.map((pt) => {
+        const hPct = Math.max(6, Math.round((pt.mins / maxMin) * 100));
+        return '<div class="chart-col"><span class="chart-val">' + pt.mins + 'm</span><div class="chart-bar-wrap"><div class="chart-bar" style="height:' + hPct + '%"></div></div><span class="chart-lbl">' + esc(pt.lbl) + '</span></div>';
+      }).join('');
+
+      function goalBarHTML(label, val, goal) {
+        if (!goal || goal <= 0) return '';
+        const pct = Math.min(100, Math.round((val / goal) * 100));
+        return '<div class="goal-row"><div class="goal-head"><span>' + esc(label) + '</span><span>' + val + ' / ' + goal + ' (' + pct + '%)</span></div><div class="progress"><div class="bar" style="width:' + pct + '%"></div></div></div>';
+      }
+
+      document.getElementById('goalBars').innerHTML =
+        goalBarHTML('Focus Time Goal (min)', todayMin, settings.goals.time) +
+        goalBarHTML('Pages Goal', d.donePages, settings.goals.pages) +
+        goalBarHTML('Sessions Goal', todaySess, settings.goals.sessions);
+
+      const by = {};
+      Object.keys(days).forEach((k) => {
+        (days[k].sessions || []).forEach((s) => {
+          if (s.type === 'Focus' || s.type === 'Custom') {
+            const key = s.task || 'My Work';
+            if (!by[key]) by[key] = { sec: 0, pages: 0 };
+            by[key].sec += s.elapsedSec || 0;
+            by[key].pages += s.pages || 0;
+          }
+        });
+      });
+
+      document.getElementById('byTask').innerHTML = Object.keys(by).length
+        ? Object.keys(by).map((k) => '<div class="item"><span>' + esc(k) + '</span><b>' + Math.round(by[k].sec / 60) + ' min • ' + by[k].pages + ' pages</b></div>').join('')
+        : '<p class="small">No task data yet.</p>';
+
+      document.getElementById('goalMsg').textContent = 'Goal: ' + settings.goals.time + ' min • ' + settings.goals.pages + ' pages • ' + settings.goals.sessions + ' sessions per day.';
+    }
+
+    function renderHistory() {
+      const keys = Object.keys(days).sort().reverse();
+      document.getElementById('historyList').innerHTML = keys.length
+        ? keys.map((k) => {
+          const dd = days[k];
+          recompute(dd);
+          const rows = (dd.sessions || []).map((s) => {
+            const isWork = s.type === 'Focus' || s.type === 'Custom';
+            const sid = esc(s.id || '');
+            const editBtn = isWork ? ' <button class="mini-btn" type="button" onclick="editHistorySession(\'' + esc(k) + '\',\'' + sid + '\')">Edit</button>' : '';
+            return '<div class="item"><span><b>' + esc(s.task || 'My Work') + '</b> • ' + esc(s.type) + ' • ' + fmt(s.elapsedSec) + ' (' + esc(s.startTime || '') + ')</span><span><b>' + (isWork ? ((s.pages || 0) + 'p') : 'Break') + '</b>' + editBtn + ' <button class="mini-btn" type="button" aria-label="Delete session" onclick="deleteHistorySession(\'' + esc(k) + '\',\'' + sid + '\')">✕</button></span></div>';
+          }).join('');
+          return '<div class="card" style="margin:0 0 10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>' + esc(k) + '</b><button class="mini-btn" type="button" onclick="deleteHistoryDay(\'' + esc(k) + '\')">Delete Day</button></div><p class="small" style="margin:4px 0 8px">' + esc(dd.task || 'My Work') + ' • ' + Math.round((dd.focusSec || 0) / 60) + ' min • ' + dd.donePages + ' pages • ' + (dd.sessions || []).length + ' sessions</p>' + (rows || '<p class="small">No sessions on this day.</p>') + '</div>';
+        }).join('')
+        : '<p class="small">No history yet.</p>';
+    }
+
+    async function editHistorySession(dateKey, sessId) {
+      const dayObj = days[dateKey];
+      if (!dayObj || !Array.isArray(dayObj.sessions)) return;
+      const target = dayObj.sessions.find((s) => s.id === sessId);
+      if (!target) return;
+
+      const newTask = await askModal({
+        title: 'Edit Task Name',
+        message: 'Update task label for ' + dateKey + ':',
+        prompt: true,
+        inputType: 'text',
+        inputLabel: 'Task name',
+        defaultValue: target.task || 'My Work',
+        okText: 'Next'
+      });
+      if (newTask === null) return;
+
+      const newPagesRaw = await askModal({
+        title: 'Edit Pages Written',
+        message: 'Enter pages written for "' + (String(newTask).trim() || 'My Work') + '":',
+        prompt: true,
+        inputType: 'number',
+        inputLabel: 'Pages written',
+        defaultValue: target.pages || 0,
+        okText: 'Save'
+      });
+      if (newPagesRaw === null) return;
+
+      const parsedPages = Math.max(0, Math.min(500, parseInt(newPagesRaw, 10) || 0));
+      target.task = String(newTask).trim().slice(0, 80) || 'My Work';
+      target.pages = parsedPages;
+      recompute(dayObj);
+      saveDays();
+      renderHistory();
+      updateAll(false);
+      toast('Session updated.');
+    }
+
+    async function deleteHistorySession(dateKey, sessId) {
+      const ok = await askModal({ title: 'Delete Session?', message: 'Remove this session from ' + dateKey + '?', okText: 'Delete' });
+      if (!ok || !days[dateKey]) return;
+      days[dateKey].sessions = (days[dateKey].sessions || []).filter((s) => s.id !== sessId);
+      recompute(days[dateKey]);
+      saveDays();
+      renderHistory();
+      updateAll(false);
+      toast('Session deleted.');
+    }
+
+    async function deleteHistoryDay(dateKey) {
+      const ok = await askModal({ title: 'Delete Day?', message: 'Remove all sessions for ' + dateKey + '?', okText: 'Delete Day' });
+      if (!ok) return;
+      delete days[dateKey];
+      saveDays();
+      renderHistory();
+      updateAll(false);
+      toast('Day deleted.');
+    }
+
+    function buildCSVText() {
+      const rows = [['Date', 'Task', 'Type', 'Elapsed (sec)', 'Pages', 'Start', 'End']];
+      Object.keys(days).sort().forEach((k) => {
+        (days[k].sessions || []).forEach((s) => {
+          rows.push([k, s.task || '', s.type || '', s.elapsedSec || 0, s.pages || 0, s.startTime || '', s.endTime || '']);
+        });
+      });
+      return rows.map((r) => r.map((f) => '"' + String(f).replace(/"/g, '""') + '"').join(',')).join('\n');
+    }
+
+    function exportCSV() {
+      try {
+        const csv = buildCSVText();
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'focus-timer-history.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
+        toast('CSV downloaded.');
+      } catch (e) {
+        toast('Download blocked — use Copy CSV.');
+      }
+    }
+
+    async function copyCSV() {
+      const csv = buildCSVText();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(csv);
+          toast('CSV copied to clipboard.');
+          return;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = csv;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        toast('CSV copied to clipboard.');
+      } catch (e) {
+        toast('Clipboard unavailable.');
+      }
+    }
+
+    function exportJSONBackup() {
+      try {
+        saveTimerState();
+        const payload = {
+          app: 'FocusTimer',
+          version: 3,
+          exportedAt: new Date().toISOString(),
+          settings,
+          days,
+          roomTimers
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'focus-timer-backup-' + todayKey() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
+        toast('JSON backup exported.');
+      } catch (e) {
+        toast('Could not export JSON backup.');
+      }
+    }
+
+    function triggerJSONRestore() {
+      const inp = document.getElementById('jsonRestoreInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function handleJSONRestoreFile(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || ''));
+          if (!parsed || typeof parsed !== 'object' || !parsed.days || typeof parsed.days !== 'object') {
+            toast('Invalid backup file.');
+            return;
+          }
+          const ok = await askModal({
+            title: 'Restore JSON Backup?',
+            message: 'This will replace your current history and settings with the backup file.',
+            okText: 'Restore'
+          });
+          if (!ok) return;
+          days = parsed.days;
+          saveDays();
+          if (parsed.settings && typeof parsed.settings === 'object') {
+            settings = Object.assign({}, defaultSettings, parsed.settings, {
+              presets: Object.assign({}, defaultSettings.presets, parsed.settings.presets || {}),
+              goals: Object.assign({}, defaultSettings.goals, parsed.settings.goals || {}),
+              roomTimesUp: Object.assign({}, defaultRoomTimesUp, parsed.settings.roomTimesUp || {})
+            });
+            try { localStorage.setItem('ft_settings', JSON.stringify(settings)); } catch (err) {}
+          }
+          ROOM_KEYS.forEach((rk) => {
+            roomTimers[rk] = Object.assign({}, makeDefaultRoomTimer(rk), (parsed.roomTimers && parsed.roomTimers[rk]) || {});
+          });
+          syncActiveRoomToState(currentRoom);
+          saveTimerState();
+          syncSettings();
+          applyRoomPanelsUI(currentRoom);
+          applyModeButtonsUI(mode);
+          updateAll(true);
+          renderStats();
+          renderHistory();
+          toast('JSON backup restored.');
+        } catch (err) {
+          toast('Could not parse JSON backup.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function clearAllHistory() {
+      const dayKeys = Object.keys(days);
+      const totalDaysCount = dayKeys.length;
+      const totalSessionsCount = dayKeys.reduce((acc, k) => acc + ((days[k] && Array.isArray(days[k].sessions)) ? days[k].sessions.length : 0), 0);
+
+      const ok1 = await askModal({
+        title: 'Clear All History?',
+        message: 'About to delete ' + totalDaysCount + ' day(s) and ' + totalSessionsCount + ' session(s). Tip: Use "Export JSON Backup" in Settings first if you want a copy.',
+        okText: 'Continue'
+      });
+      if (!ok1) return;
+
+      const ok2 = await askModal({
+        title: 'Final Confirmation',
+        message: 'Permanently wipe all ' + totalDaysCount + ' day(s) and ' + totalSessionsCount + ' session(s)? This cannot be undone.',
+        okText: 'Delete All'
+      });
+      if (!ok2) return;
+
+      days = {};
+      saveDays();
+      renderHistory();
+      renderStats();
+      updateAll(false);
+      toast('All history cleared.');
+    }
+
+    function syncOnVisibilityChange() {
+      if (document.visibilityState === 'visible') {
+        syncStandaloneUI();
+        const hadRunning = restoreRoomTimers();
+        if (anyRoomRunning()) {
+          requestWakeLock();
+          if (isRunning && endAt) {
+            scheduleEndNotify();
+          }
+          updateAll(false);
+        } else {
+          if (hadRunning) updateAll(false);
+          updateClock();
+        }
+        updateRoomBadges();
+      } else {
+        saveTimerState();
+        releaseWakeLock();
+      }
+    }
+
+    document.addEventListener('visibilitychange', syncOnVisibilityChange);
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installBtn');
+      if (btn && !isStandalonePWA()) btn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('installBtn');
+      if (btn) btn.classList.add('hidden');
+      syncStandaloneUI();
+      toast('Focus Timer installed!');
+    });
+
+    // Tick all running rooms every second while keeping active room DOM updates lightweight
+    setInterval(() => {
+      try {
+        const now = Date.now();
+        let anyTicked = false;
+
+        ROOM_KEYS.forEach((rk) => {
+          const rt = roomTimers[rk];
+          if (rt && rt.isRunning) {
+            const base = rt.elapsedBase || 0;
+            const start = rt.runStart || now;
+            const tot = rt.totalSeconds || (settings.presets.Focus * 60);
+            const el = base + Math.floor((now - start) / 1000);
+            if (el >= tot) {
+              if (rk === currentRoom) {
+                elapsedBase = el;
+                secondsLeft = 0;
+                completeSession(tot, false);
+              } else {
+                rt.isRunning = false;
+                rt.runStart = null;
+                rt.endAt = null;
+                rt.elapsedBase = 0;
+                rt.secondsLeft = tot;
+                rt.sessionSaved = true;
+                const d = getToday();
+                const task = rk === 'practical'
+                  ? (d.task || 'Practical Work')
+                  : ((roomSubjects[rk] || '').trim() || (rk === 'revision' ? 'Revision' : (rk === 'custom' ? 'Custom Focus' : 'Subject Study')));
+                d.sessions.push({
+                  id: rt.sessionId || ('s' + now + '_' + rk),
+                  type: rt.mode || 'Focus',
+                  room: rk,
+                  task,
+                  plannedSec: tot,
+                  elapsedSec: tot,
+                  pages: 0,
+                  startTime: new Date(now - tot * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                  endTime: new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                  completed: true,
+                  early: false
+                });
+                if (rt.mode === 'Focus') rt.cycleFocusDone = (rt.cycleFocusDone || 0) + 1;
+                recompute(d);
+                saveDays();
+                toast((rk.charAt(0).toUpperCase() + rk.slice(1)) + ' session complete & saved!');
+              }
+              anyTicked = true;
+            } else {
+              rt.secondsLeft = tot - el;
+              if (rk === currentRoom) {
+                secondsLeft = rt.secondsLeft;
+              }
+              anyTicked = true;
+            }
+          }
+        });
+
+        if (anyTicked) {
+          saveTimerState();
+        }
+        updateClock();
+        updateRoomBadges();
+      } catch (e) {}
+    }, 1000);
+
+    // Boot initialization
+    applyTheme();
+    syncStandaloneUI();
+    syncSettings();
+    const restoredAny = restoreRoomTimers();
+    applyRoomPanelsUI(currentRoom);
+    applyModeButtonsUI(mode);
+    if (restoredAny) {
+      requestWakeLock();
+      scheduleEndNotify();
+      toast('Welcome back — ' + currentRoom + ' timer is still running. Remaining: ' + fmt(secondsLeft));
+    }
+    if ('Notification' in window && Notification.permission === 'granted') {
+      document.getElementById('notifyStatus').textContent = 'Status: ON';
+    }
+    updateRoomBadges();
+    updateAll(true);
+
+    // Register standalone PWA Service Worker on http/https/localhost
+    (function registerStandaloneSW() {
+      if (
+        'serviceWorker' in navigator &&
+        (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+      ) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
